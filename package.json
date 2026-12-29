@@ -1,0 +1,22 @@
+{
+  "name": "crownprism",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev:web": "pnpm --filter @crownprism/web dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @crownprism/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @crownprism/web lint",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "check:comments": "node scripts/check-no-comments.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
