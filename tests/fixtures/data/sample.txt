@@ -1,0 +1,2 @@
+CrownPrism plain text fixture line 1.
+Line 2.
