@@ -561,3 +561,5 @@ export function CrownDocsWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default CrownDocsWorkspace;

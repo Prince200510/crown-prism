@@ -1105,3 +1105,5 @@ export function ImageEditorWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default ImageEditorWorkspace;

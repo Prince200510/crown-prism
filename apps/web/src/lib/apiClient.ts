@@ -22,6 +22,50 @@ export interface ServerJobResponse {
   metadata: Record<string, unknown>;
 }
 
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+async function fetchWithWakeupRetry(
+  url: string,
+  init: RequestInit,
+  maxAttempts = 4
+): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, init);
+      if ((res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxAttempts - 1) {
+        await sleepWithAbort(3500 * (attempt + 1), init.signal ?? undefined);
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') throw err;
+      lastError = err;
+      if (attempt < maxAttempts - 1) {
+        await sleepWithAbort(2500 * (attempt + 1), init.signal ?? undefined);
+        continue;
+      }
+    }
+  }
+  throw lastError ?? new Error(`Unable to reach the CrownPrism server at ${API_BASE_URL}.`);
+}
+
 export async function fetchServerCapabilities(): Promise<ServerCapabilities | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/api/v1/capabilities`, {
@@ -41,15 +85,18 @@ export async function postServerFormJob(
 ): Promise<ServerJobResponse> {
   let res: Response;
   try {
-    res = await fetch(`${API_BASE_URL}${endpoint}`, {
-      method: 'POST',
-      body: formData,
-      signal
-    });
+    res = await fetchWithWakeupRetry(
+      `${API_BASE_URL}${endpoint}`,
+      {
+        method: 'POST',
+        body: formData,
+        signal
+      }
+    );
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
     throw new Error(
-      `Unable to reach the CrownPrism server at ${API_BASE_URL}. Start the backend with ".\\scripts\\dev.ps1" or "docker compose up".`
+      `Unable to reach the CrownPrism server at ${API_BASE_URL}. If the free backend was sleeping, wait 20 seconds and retry.`
     );
   }
   if (!res.ok) {
@@ -70,12 +117,15 @@ export async function postServerJsonJob(
   payload: unknown,
   signal?: AbortSignal
 ): Promise<ServerJobResponse> {
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-    signal
-  });
+  const res = await fetchWithWakeupRetry(
+    `${API_BASE_URL}${endpoint}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal
+    }
+  );
   if (!res.ok) {
     let message = `Server error (${res.status})`;
     try {
@@ -94,11 +144,14 @@ export async function postServerRawJson<T>(
   formData: FormData,
   signal?: AbortSignal
 ): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-    method: 'POST',
-    body: formData,
-    signal
-  });
+  const res = await fetchWithWakeupRetry(
+    `${API_BASE_URL}${endpoint}`,
+    {
+      method: 'POST',
+      body: formData,
+      signal
+    }
+  );
   if (!res.ok) {
     let message = `Server error (${res.status})`;
     try {
@@ -117,7 +170,7 @@ export async function fetchServerJobBytes(
   jobToken: string
 ): Promise<Uint8Array> {
   const fullUrl = downloadUrl.startsWith('http') ? downloadUrl : `${API_BASE_URL}${downloadUrl}`;
-  const res = await fetch(fullUrl, {
+  const res = await fetchWithWakeupRetry(fullUrl, {
     headers: { 'X-Job-Token': jobToken }
   });
   if (!res.ok) {

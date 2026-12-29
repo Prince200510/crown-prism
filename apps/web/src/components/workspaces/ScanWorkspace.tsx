@@ -177,3 +177,5 @@ export function ScanWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default ScanWorkspace;

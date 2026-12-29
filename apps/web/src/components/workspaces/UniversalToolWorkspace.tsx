@@ -968,3 +968,5 @@ export function UniversalToolWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default UniversalToolWorkspace;

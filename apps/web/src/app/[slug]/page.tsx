@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ChevronRight } from 'lucide-react';
 import { TOOL_CATEGORIES, getAllToolSlugs, getRelatedTools, getToolBySlug } from '@crownprism/tool-registry';
 import { CategoryIcon, ToolIcon } from '@crownprism/ui';
-import { ToolRouter } from '@/components/ToolRouter';
+import ToolRouter from '../../components/ToolRouter';
 
 export function generateStaticParams() {
   return getAllToolSlugs().map((slug) => ({ slug }));

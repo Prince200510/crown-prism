@@ -1409,3 +1409,5 @@ export function PdfEditorWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default PdfEditorWorkspace;

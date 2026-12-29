@@ -532,3 +532,5 @@ export function ImageResizerWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default ImageResizerWorkspace;

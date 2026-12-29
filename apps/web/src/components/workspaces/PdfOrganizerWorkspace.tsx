@@ -765,3 +765,5 @@ export function PdfOrganizerWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default PdfOrganizerWorkspace;

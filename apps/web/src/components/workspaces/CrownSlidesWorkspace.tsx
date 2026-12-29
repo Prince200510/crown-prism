@@ -602,3 +602,5 @@ export function CrownSlidesWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default CrownSlidesWorkspace;

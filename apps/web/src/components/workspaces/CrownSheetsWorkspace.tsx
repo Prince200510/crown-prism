@@ -395,3 +395,5 @@ export function CrownSheetsWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default CrownSheetsWorkspace;

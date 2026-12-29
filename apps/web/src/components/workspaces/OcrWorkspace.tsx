@@ -250,3 +250,5 @@ export function OcrWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default OcrWorkspace;

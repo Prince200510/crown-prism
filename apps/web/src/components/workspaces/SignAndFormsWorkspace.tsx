@@ -557,3 +557,5 @@ export function SignAndFormsWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default SignAndFormsWorkspace;

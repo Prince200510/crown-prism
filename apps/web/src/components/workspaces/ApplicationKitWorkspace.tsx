@@ -369,3 +369,5 @@ export function ApplicationKitWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default ApplicationKitWorkspace;

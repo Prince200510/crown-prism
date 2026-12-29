@@ -568,3 +568,5 @@ export function TargetCompressorWorkspace({ tool }: { tool: ToolDefinition }) {
     </div>
   );
 }
+
+export default TargetCompressorWorkspace;
