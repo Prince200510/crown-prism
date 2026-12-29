@@ -4,6 +4,13 @@ import os
 import gradio as gr
 import uvicorn
 
+try:
+    import spaces
+    gpu_decorator = spaces.GPU(duration=30)
+except Exception:
+    def gpu_decorator(fn):
+        return fn
+
 os.environ.setdefault("CROWNPRISM_ENV", "production")
 os.environ.setdefault("CROWNPRISM_USE_CELERY", "false")
 os.environ.setdefault("CROWNPRISM_STORAGE_DIR", "/tmp/crownprism/jobs")
@@ -25,11 +32,16 @@ def check_engine_status() -> dict:
     }
 
 
+@gpu_decorator
+def run_diagnostics() -> dict:
+    return check_engine_status()
+
+
 with gr.Blocks(title="CrownPrism Processing API") as demo:
     gr.Markdown("# CrownPrism Processing API\nPrivacy-first temporary backend for **CrownPrism** (`Your files. Your rules.`).\n\n- Health: `/api/v1/health`\n- Capabilities: `/api/v1/capabilities`\n- OpenAPI Docs: `/docs`")
     status_box = gr.JSON(label="Live Engine Capabilities", value=check_engine_status())
     refresh_btn = gr.Button("Refresh Engine Status")
-    refresh_btn.click(fn=check_engine_status, outputs=status_box)
+    refresh_btn.click(fn=run_diagnostics, outputs=status_box)
 
 app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
