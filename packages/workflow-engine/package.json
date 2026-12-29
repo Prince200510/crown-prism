@@ -1,0 +1,19 @@
+{
+  "name": "@crownprism/workflow-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crownprism/browser-processing": "workspace:*",
+    "@crownprism/file-validation": "workspace:*",
+    "@crownprism/shared-types": "workspace:*",
+    "@crownprism/tool-registry": "workspace:*",
+    "zod": "^3.24.2"
+  }
+}
