@@ -1,0 +1,40 @@
+FROM python:3.12-slim AS worker
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 \
+    libglib2.0-0 \
+    qpdf \
+    libreoffice-writer-nogui \
+    libreoffice-calc-nogui \
+    libreoffice-impress-nogui \
+    tesseract-ocr \
+    tesseract-ocr-eng \
+    tesseract-ocr-hin \
+    tesseract-ocr-mar \
+    tesseract-ocr-guj \
+    tesseract-ocr-ben \
+    tesseract-ocr-tam \
+    tesseract-ocr-tel \
+    tesseract-ocr-kan \
+    tesseract-ocr-mal \
+    tesseract-ocr-pan \
+    fonts-dejavu-core \
+    fonts-noto-core \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt pillow-heif rapidocr-onnxruntime xhtml2pdf
+
+COPY engines ./engines
+COPY apps/api ./apps/api
+COPY apps/worker ./apps/worker
+
+RUN groupadd -r crownprism && useradd -r -g crownprism crownprism \
+    && mkdir -p /app/storage/jobs \
+    && chown -R crownprism:crownprism /app
+
+USER crownprism
+CMD ["celery", "-A", "apps.worker.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
