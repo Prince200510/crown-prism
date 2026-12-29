@@ -8,16 +8,16 @@ This split gives you an always-on global CDN frontend on **Vercel Hobby (Free)**
 
 1. Create a new Space at `https://huggingface.co/new-space`:
    - **Space name**: `crownprism-api`
-   - **SDK**: `Docker` → **Blank**
+   - **SDK**: `Gradio` → **Blank** *(Free — mounts our FastAPI backend cleanly via `gr.mount_gradio_app` on port `7860`)*
    - **Hardware**: `CPU basic · 2 vCPU · 16 GB` (Free)
 2. In Space **Settings → Variables and secrets**, configure:
    - **Secret** `CROWNPRISM_SIGNING_SECRET` — generate with:
      ```bash
      node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
      ```
-   - **Variable** `CROWNPRISM_WEB_ORIGIN` — your Vercel domain (e.g. `https://crownprism.vercel.app`, comma-separated if you also attach a custom domain)
+   - **Variable** `CROWNPRISM_WEB_ORIGIN` — your Vercel domain (e.g. `https://crown-prism.vercel.app`, comma-separated if you also attach a custom domain)
    - **Variable** `CROWNPRISM_ALLOW_ORIGIN_REGEX` (optional) — `https://.*\.vercel\.app` to allow Vercel preview URLs
-3. Push the pre-configured Hugging Face bundle (`infrastructure/huggingface/Dockerfile` + `README.md` + `apps/api` + `engines`) with one command:
+3. Push the pre-configured Hugging Face Gradio+FastAPI bundle (`infrastructure/huggingface/app.py` + `packages.txt` + `requirements.txt` + `README.md` + `apps/api` + `engines`) with one command:
    ```powershell
    .\scripts\deploy-hf-space.ps1 -SpaceRepoUrl "https://huggingface.co/spaces/<your-username>/crownprism-api"
    ```

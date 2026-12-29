@@ -1,0 +1,10 @@
+libgl1
+libglib2.0-0
+libqpdf-dev
+qpdf
+libreoffice-writer-nogui
+libreoffice-calc-nogui
+libreoffice-impress-nogui
+tesseract-ocr
+tesseract-ocr-eng
+tesseract-ocr-hin
